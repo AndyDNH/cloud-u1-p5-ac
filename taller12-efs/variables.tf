@@ -29,3 +29,9 @@ variable "cantidad_instancias" {
     type = number
     default = 2 
 }
+
+variable "subnet_ids" {
+  description = "Valor subnets"
+  type = list(string)
+  default = ["subnet-0fffda1d75b97124f", "subnet-05e1bf305c05567d2", "subnet-04d7c76a69fa4e76b", "subnet-0795008a43e301b5b", "subnet-0e8b5ec0faaa02457"]
+}

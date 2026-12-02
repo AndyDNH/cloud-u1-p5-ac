@@ -5,7 +5,7 @@ provider "aws" {
 
 # 1. Security Group para EFS (sin reglas cruzadas internas)
 resource "aws_security_group" "mi-sg-efs-14" {
-  name        = "mi-security-group-terraform-efs"
+  name        = "mi-security-group-terraform-efs-14"
   description = "Security group para instancia de Terraform con efs"
   vpc_id      = "vpc-098881630d1255eba"
 
@@ -21,7 +21,7 @@ resource "aws_security_group" "mi-sg-efs-14" {
 
 # 2. Security Group para las Instancias
 resource "aws_security_group" "mi-sg-efs-instancias-14" {
-  name        = "mi-security-group-terraform-efs-instancias"
+  name        = "mi-security-group-terraform-efs-instancias-14"
   description = "Security group para instancia de Terraform con efs"
   vpc_id      = "vpc-098881630d1255eba"
 
@@ -103,7 +103,6 @@ resource "aws_vpc_security_group_egress_rule" "reglas-salida-nfs_instancias-14" 
   referenced_security_group_id = aws_security_group.mi-sg-efs-14.id
 }
 
-
 # -------------------------------------
 # Reglas para EFS
 resource "aws_vpc_security_group_ingress_rule" "regla-entrada-nfs-14" {
@@ -114,22 +113,38 @@ resource "aws_vpc_security_group_ingress_rule" "regla-entrada-nfs-14" {
   referenced_security_group_id = aws_security_group.mi-sg-efs-instancias-14.id
 }
 
+# declaracion de recursos aws, todo lo que quiera aprovisionar desde tf se llama recurso
+resource "aws_instance" "mi_instancia_efs" {
+  ami = var.ami_id
+  #familia
+  instance_type = var.tipo_instancia
+  key_name      = var.nombre_llave
 
-
-#declaracion de recursos aws, todo lo que quiera aprovisionar desde tf se llama recurso
-# resource "aws_instance" "mi_instancia_efs" {
-#   ami = var.ami_id
-#   #familia
-#   instance_type = var.tipo_instancia
-#   key_name      = var.nombre_llave
-#   security_groups = [aws_security_group.mi-sg-efs-instancias.name]
-#   count = var.cantidad_instancias
-#   tags = {
-#     Name = "MiInstanciaEFS - ${count.index + 1} "
-#   }
-#   vpc_security_group_ids = [ aws_security_group.mi-sg-efs-instancias.id ] #Asignamos el security group a la instancia
+  count = var.cantidad_instancias
+  tags = {
+    Name = "MiInstanciaEFS-14 - ${count.index + 1}"
+  }
+  vpc_security_group_ids = [ aws_security_group.mi-sg-efs-instancias-14.id ] #Asignamos el security group a la instancia
   
-# }   
+}   
+
+resource "aws_efs_file_system" "mi_disco_efs" {
+  creation_token = "mi-proyecto-efs"
+  encrypted = true
+  tags = {
+    Name = "Mi-efs-compartido"
+  }
+}
+
+
+resource "aws_efs_mount_target" "mount_targets" {
+  
+  for_each = toset(var.subnet_ids)
+  file_system_id = aws_efs_file_system.mi_disco_efs.id
+  subnet_id = each.value
+  security_groups = [aws_security_group.mi-sg-efs-14.id]
+  
+}
 
 
 
