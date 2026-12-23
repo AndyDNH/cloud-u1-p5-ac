@@ -18,7 +18,7 @@ resource "aws_vpc_security_group_ingress_rule" "postgresql" {
   cidr_ipv4 = "172.31.0.0/16"
   from_port = 5432
   to_port = 5432
-  
+  ip_protocol = "tcp"
 }
 # ==========================================
 # DB SUBNET GROUP
